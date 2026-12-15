@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-collector
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.itonamiosintcollector.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-collector")
+  (:iri-base "https://itonami.cloud/ns/itonami-osint-collector#")
+
+  (class :itonami-osint-collector/CollectorRun
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-osint-collector/DomainGovernedArtifact])
+    (:primary-key :itonami-osint-collector/runId)
+    (:required [:itonami-osint-collector/runId :itonami-osint-collector/startedAt :itonami-osint-collector/finishedAt :itonami-osint-collector/status :itonami-osint-collector/targetCount :itonami-osint-collector/isLive])
+    (:invariant "status must not regress; finishedAt is null while status is running")
+    (:meaning "Enforces that a CollectorRun transitions monotonically from pending to running to completed or failed, with no backward transitions."))
+
+  (class :itonami-osint-collector/DnsObservation
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-osint-collector/DomainGovernedArtifact])
+    (:primary-key :itonami-osint-collector/observationId)
+    (:required [:itonami-osint-collector/observationId :itonami-osint-collector/domainName :itonami-osint-collector/resolvedIp :itonami-osint-collector/recordType :itonami-osint-collector/observedAt :itonami-osint-collector/ttlSeconds :itonami-osint-collector/runId :itonami-osint-collector/targetId])
+    (:invariant "observedAt >= producingRun.startedAt AND observedAt <= (producingRun.finishedAt or now)")
+    (:meaning "Guarantees that every DnsObservation is linked to exactly one active CollectorRun and that observedAt falls within the run's time window."))
+
+  (class :itonami-osint-collector/BlockchainActor
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-osint-collector/DomainGovernedArtifact])
+    (:primary-key :itonami-osint-collector/actorId)
+    (:required [:itonami-osint-collector/actorId :itonami-osint-collector/chainAddress :itonami-osint-collector/chainType :itonami-osint-collector/firstSeenAt :itonami-osint-collector/lastSeenAt :itonami-osint-collector/activityCount :itonami-osint-collector/runId])
+    (:invariant "confidenceScore > 0.0 AND confidenceScore <= 1.0")
+    (:meaning "Ensures that a RiskSignal linked to a BlockchainActor has a confidenceScore consistent with the actor's activityCount and chainType risk pro"))
+
+  (class :itonami-osint-collector/RiskSignal
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-osint-collector/DomainGovernedArtifact])
+    (:primary-key :itonami-osint-collector/signalId)
+    (:required [:itonami-osint-collector/signalId :itonami-osint-collector/severity :itonami-osint-collector/signalType :itonami-osint-collector/detectedAt :itonami-osint-collector/confidenceScore :itonami-osint-collector/isConfirmed :itonami-osint-collector/actorId])
+    (:invariant "isActive implies targetValue is non-empty AND (addedAt + 30d) < now OR revalidatedAt is not null")
+    (:meaning "Prevents activation of a CollectionTarget that has no valid targetValue or has been deactivated for more than 30 days without re-validation."))
+
+  (class :itonami-osint-collector/CollectionTarget
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-osint-collector/DomainGovernedArtifact])
+    (:primary-key :itonami-osint-collector/targetId)
+    (:required [:itonami-osint-collector/targetId :itonami-osint-collector/targetValue :itonami-osint-collector/targetKind :itonami-osint-collector/isActive :itonami-osint-collector/addedAt :itonami-osint-collector/priority])
+    (:invariant "revision >= previousRevision AND recordUri is unique")
+    (:meaning "Enforces that once an AtPdsRecord is published, its revision can only increase and its content hash must match the source observation."))
+
+  (class :itonami-osint-collector/AtPdsRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-osint-collector/DomainGovernedArtifact])
+    (:primary-key :itonami-osint-collector/recordUri)
+    (:required [:itonami-osint-collector/recordUri :itonami-osint-collector/collectionNsid :itonami-osint-collector/authorDid :itonami-osint-collector/revision :itonami-osint-collector/isPublic :itonami-osint-collector/observationId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An AT Protocol PDS record written by the collector, identified by collection NSID and DID."))
+
+  (relation :itonami-osint-collector/runProducedObservation
+    (:from :itonami-osint-collector/CollectorRun)
+    (:to :itonami-osint-collector/DnsObservation)
+    (:foreign-key :itonami-osint-collector/runId))
+
+  (relation :itonami-osint-collector/runProducedActor
+    (:from :itonami-osint-collector/CollectorRun)
+    (:to :itonami-osint-collector/BlockchainActor)
+    (:foreign-key :itonami-osint-collector/runId))
+
+  (relation :itonami-osint-collector/actorLinkedToSignal
+    (:from :itonami-osint-collector/BlockchainActor)
+    (:to :itonami-osint-collector/RiskSignal)
+    (:foreign-key :itonami-osint-collector/actorId))
+
+  (relation :itonami-osint-collector/targetObservedInRun
+    (:from :itonami-osint-collector/CollectionTarget)
+    (:to :itonami-osint-collector/DnsObservation)
+    (:foreign-key :itonami-osint-collector/targetId))
+
+  (relation :itonami-osint-collector/observationStoredAsRecord
+    (:from :itonami-osint-collector/DnsObservation)
+    (:to :itonami-osint-collector/AtPdsRecord)
+    (:foreign-key :itonami-osint-collector/observationId))
+
+  (action :itonami-osint-collector/start-collector-run
+    (:target :itonami-osint-collector/CollectorRun)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates a new OSINT collection run against configured targets."))
+
+  (action :itonami-osint-collector/record-dns-observation
+    (:target :itonami-osint-collector/DnsObservation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a single DNS resolution result from a collector run."))
+
+  (action :itonami-osint-collector/record-blockchain-actor
+    (:target :itonami-osint-collector/BlockchainActor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers or updates a blockchain actor observed during collection."))
+
+  (action :itonami-osint-collector/emit-risk-signal
+    (:target :itonami-osint-collector/RiskSignal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new risk signal linked to an observed actor or target."))
+
+  (action :itonami-osint-collector/activate-collection-target
+    (:target :itonami-osint-collector/CollectionTarget)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Enables a collection target for inclusion in future runs."))
+
+  (action :itonami-osint-collector/publish-at-pds-record
+    (:target :itonami-osint-collector/AtPdsRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Writes a collector observation as an AT Protocol PDS record."))
+
+)
