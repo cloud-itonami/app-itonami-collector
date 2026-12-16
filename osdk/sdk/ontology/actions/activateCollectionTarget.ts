@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace activateCollectionTarget {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    addedAt: {
-      displayName: 'AddedAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,11 +47,29 @@ export namespace activateCollectionTarget {
       nullable: false;
       type: 'boolean';
     };
-    priority: {
-      displayName: 'Priority';
+    lastActivatedAt: {
+      displayName: 'LastActivatedAt';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    runId: {
+      displayName: 'RunId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     targetId: {
       displayName: 'TargetId';
@@ -59,8 +77,8 @@ export namespace activateCollectionTarget {
       nullable: false;
       type: 'string';
     };
-    targetKind: {
-      displayName: 'TargetKind';
+    targetType: {
+      displayName: 'TargetType';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,10 +104,10 @@ export namespace activateCollectionTarget {
   };
 
   /**
-   * Enables a collection target for inclusion in future runs.
+   * Marks a collection target as active for inclusion in subsequent collector runs.
    */
   export interface Params {
-    readonly addedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,11 +119,17 @@ export namespace activateCollectionTarget {
 
     readonly isActive: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly priority?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly lastActivatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly runId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly targetId: ActionParam.PrimitiveType<'string'>;
 
-    readonly targetKind: ActionParam.PrimitiveType<'string'>;
+    readonly targetType: ActionParam.PrimitiveType<'string'>;
 
     readonly targetValue: ActionParam.PrimitiveType<'string'>;
 
@@ -117,7 +141,7 @@ export namespace activateCollectionTarget {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Enables a collection target for inclusion in future runs.
+     * Marks a collection target as active for inclusion in subsequent collector runs.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: activateCollectionTarget.Params,
@@ -132,21 +156,24 @@ export namespace activateCollectionTarget {
 }
 
 /**
- * Enables a collection target for inclusion in future runs.
+ * Marks a collection target as active for inclusion in subsequent collector runs.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [addedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} isActive
- * @param {ActionParam.PrimitiveType<"integer">} [priority]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastActivatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [runId]
  * @param {ActionParam.PrimitiveType<"string">} targetId
- * @param {ActionParam.PrimitiveType<"string">} targetKind
+ * @param {ActionParam.PrimitiveType<"string">} targetType
  * @param {ActionParam.PrimitiveType<"string">} targetValue
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +181,7 @@ export namespace activateCollectionTarget {
 export interface activateCollectionTarget extends ActionDefinition<activateCollectionTarget.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'activateCollectionTarget';
-    description: 'Enables a collection target for inclusion in future runs.';
+    description: 'Marks a collection target as active for inclusion in subsequent collector runs.';
     displayName: 'Activate Collection Target';
     modifiedEntities: {
       CollectionTarget: {

@@ -2,8 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CollectorRun } from './CollectorRun.js';
-import type { CollectionTarget } from './CollectionTarget.js';
-import type { AtPdsRecord } from './AtPdsRecord.js';
+import type { RiskSignal } from './RiskSignal.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,40 +18,40 @@ import type {
 
 export namespace DnsObservation {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'domainName'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
     | 'observationId'
     | 'observedAt'
-    | 'recordType'
-    | 'resolvedIp'
+    | 'observedDomain'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'resolvedIps'
+    | 'responseCode'
     | 'runId'
-    | 'targetId'
-    | 'ttlSeconds'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly observingTarget: $SingleLinkAccessor<CollectionTarget>;
-    readonly pdsRecords: AtPdsRecord.ObjectSet;
-    readonly producingRun: $SingleLinkAccessor<CollectorRun>;
+    readonly riskSignals: RiskSignal.ObjectSet;
+    readonly run: $SingleLinkAccessor<CollectorRun>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DomainName'
+     *   display name: 'CreatedAt'
      */
-    readonly domainName: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -86,33 +85,39 @@ export namespace DnsObservation {
     /**
      *   property status: active
      *
-     *   display name: 'RecordType'
+     *   display name: 'ObservedDomain'
      */
-    readonly recordType: $PropType['string'] | undefined;
+    readonly observedDomain: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResolvedIp'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly resolvedIp: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResolvedIps'
+     */
+    readonly resolvedIps: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResponseCode'
+     */
+    readonly responseCode: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RunId'
      */
     readonly runId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TargetId'
-     */
-    readonly targetId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TtlSeconds'
-     */
-    readonly ttlSeconds: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -164,15 +169,14 @@ export interface DnsObservation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      observingTarget: $ObjectMetadata.Link<CollectionTarget, false>;
-      pdsRecords: $ObjectMetadata.Link<AtPdsRecord, true>;
-      producingRun: $ObjectMetadata.Link<CollectorRun, false>;
+      riskSignals: $ObjectMetadata.Link<RiskSignal, true>;
+      run: $ObjectMetadata.Link<CollectorRun, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'observationId';
@@ -181,15 +185,15 @@ export interface DnsObservation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DomainName'
+       *   display name: 'CreatedAt'
        */
-      domainName: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -223,33 +227,39 @@ export interface DnsObservation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RecordType'
+       *   display name: 'ObservedDomain'
        */
-      recordType: $PropertyDef<'string', 'nullable', 'single'>;
+      observedDomain: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResolvedIp'
+       *   display name: 'OntologyVerificationState'
        */
-      resolvedIp: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResolvedIps'
+       */
+      resolvedIps: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResponseCode'
+       */
+      responseCode: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RunId'
        */
       runId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TargetId'
-       */
-      targetId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TtlSeconds'
-       */
-      ttlSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

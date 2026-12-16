@@ -1,7 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DnsObservation } from './DnsObservation.js';
+import type { CollectorRun } from './CollectorRun.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +19,35 @@ import type {
 
 export namespace CollectionTarget {
   export type PropertyKeys =
-    | 'addedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
-    | 'priority'
+    | 'lastActivatedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'runId'
     | 'targetId'
-    | 'targetKind'
+    | 'targetType'
     | 'targetValue'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly dnsObservations: DnsObservation.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly runs: $SingleLinkAccessor<CollectorRun>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AddedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly addedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,9 +81,27 @@ export namespace CollectionTarget {
     /**
      *   property status: active
      *
-     *   display name: 'Priority'
+     *   display name: 'LastActivatedAt'
      */
-    readonly priority: $PropType['integer'] | undefined;
+    readonly lastActivatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RunId'
+     */
+    readonly runId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,9 +111,9 @@ export namespace CollectionTarget {
     /**
      *   property status: active
      *
-     *   display name: 'TargetKind'
+     *   display name: 'TargetType'
      */
-    readonly targetKind: $PropType['string'] | undefined;
+    readonly targetType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +162,7 @@ export interface CollectionTarget extends $ObjectTypeDefinition {
     strictProps: CollectionTarget.StrictProps;
     requiredProps: 'targetId';
     apiName: 'CollectionTarget';
-    description: 'A domain, IP address, or record type configured as a collection target in config/targets.json.';
+    description: 'A domain, IP address, or record type designated for OSINT collection by the collector application.';
     displayName: 'Collection Target';
     icon: {
       type: 'blueprint';
@@ -146,13 +171,15 @@ export interface CollectionTarget extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      dnsObservations: $ObjectMetadata.Link<DnsObservation, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      runs: $ObjectMetadata.Link<CollectorRun, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'targetId';
@@ -161,9 +188,9 @@ export interface CollectionTarget extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AddedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      addedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,9 +224,27 @@ export interface CollectionTarget extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Priority'
+       *   display name: 'LastActivatedAt'
        */
-      priority: $PropertyDef<'integer', 'nullable', 'single'>;
+      lastActivatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RunId'
+       */
+      runId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,9 +254,9 @@ export interface CollectionTarget extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TargetKind'
+       *   display name: 'TargetType'
        */
-      targetKind: $PropertyDef<'string', 'nullable', 'single'>;
+      targetType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

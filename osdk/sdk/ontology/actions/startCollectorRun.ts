@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace startCollectorRun {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,11 +47,17 @@ export namespace startCollectorRun {
       nullable: false;
       type: 'string';
     };
-    isLive: {
-      displayName: 'IsLive';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     runId: {
       displayName: 'RunId';
@@ -65,8 +77,8 @@ export namespace startCollectorRun {
       nullable: false;
       type: 'string';
     };
-    targetCount: {
-      displayName: 'TargetCount';
+    targetsProcessed: {
+      displayName: 'TargetsProcessed';
       multiplicity: false;
       nullable: true;
       type: 'integer';
@@ -86,9 +98,11 @@ export namespace startCollectorRun {
   };
 
   /**
-   * Initiates a new OSINT collection run against configured targets.
+   * Initiates a new collector run session, setting status to started and recording the start timestamp.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,7 +113,9 @@ export namespace startCollectorRun {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isLive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly runId: ActionParam.PrimitiveType<'string'>;
 
@@ -107,7 +123,7 @@ export namespace startCollectorRun {
 
     readonly status: ActionParam.PrimitiveType<'string'>;
 
-    readonly targetCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly targetsProcessed?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace startCollectorRun {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiates a new OSINT collection run against configured targets.
+     * Initiates a new collector run session, setting status to started and recording the start timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: startCollectorRun.Params,
@@ -132,29 +148,31 @@ export namespace startCollectorRun {
 }
 
 /**
- * Initiates a new OSINT collection run against configured targets.
+ * Initiates a new collector run session, setting status to started and recording the start timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"timestamp">} finishedAt
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isLive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} runId
  * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
  * @param {ActionParam.PrimitiveType<"string">} status
- * @param {ActionParam.PrimitiveType<"integer">} [targetCount]
+ * @param {ActionParam.PrimitiveType<"integer">} [targetsProcessed]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface startCollectorRun extends ActionDefinition<startCollectorRun.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'startCollectorRun';
-    description: 'Initiates a new OSINT collection run against configured targets.';
+    description: 'Initiates a new collector run session, setting status to started and recording the start timestamp.';
     displayName: 'Start Collector Run';
     modifiedEntities: {
       CollectorRun: {

@@ -1,7 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { DnsObservation } from './DnsObservation.js';
 import type { BlockchainActor } from './BlockchainActor.js';
+import type { AtPdsRecord } from './AtPdsRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,21 +20,26 @@ import type {
 export namespace RiskSignal {
   export type PropertyKeys =
     | 'actorId'
-    | 'confidenceScore'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'detectedAt'
     | 'egressPermitted'
+    | 'emittedAt'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isConfirmed'
+    | 'isAcknowledged'
+    | 'observationId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'severity'
     | 'signalId'
-    | 'signalType'
+    | 'sourceType'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly linkedActor: $SingleLinkAccessor<BlockchainActor>;
+    readonly publishedRecords: AtPdsRecord.ObjectSet;
+    readonly sourceActor: $SingleLinkAccessor<BlockchainActor>;
+    readonly sourceObservation: $SingleLinkAccessor<DnsObservation>;
   }
 
   export interface Props {
@@ -45,9 +52,9 @@ export namespace RiskSignal {
     /**
      *   property status: active
      *
-     *   display name: 'ConfidenceScore'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly confidenceScore: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,15 +64,15 @@ export namespace RiskSignal {
     /**
      *   property status: active
      *
-     *   display name: 'DetectedAt'
-     */
-    readonly detectedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EmittedAt'
+     */
+    readonly emittedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -81,9 +88,27 @@ export namespace RiskSignal {
     /**
      *   property status: active
      *
-     *   display name: 'IsConfirmed'
+     *   display name: 'IsAcknowledged'
      */
-    readonly isConfirmed: $PropType['boolean'] | undefined;
+    readonly isAcknowledged: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ObservationId'
+     */
+    readonly observationId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -99,9 +124,9 @@ export namespace RiskSignal {
     /**
      *   property status: active
      *
-     *   display name: 'SignalType'
+     *   display name: 'SourceType'
      */
-    readonly signalType: $PropType['string'] | undefined;
+    readonly sourceType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +169,7 @@ export interface RiskSignal extends $ObjectTypeDefinition {
     strictProps: RiskSignal.StrictProps;
     requiredProps: 'signalId';
     apiName: 'RiskSignal';
-    description: 'A risk indicator or threat signal derived from OSINT collection, associated with a target or actor.';
+    description: 'A risk indicator emitted when a collection target or observed entity matches a threat pattern.';
     displayName: 'Risk Signal';
     icon: {
       type: 'blueprint';
@@ -153,13 +178,15 @@ export interface RiskSignal extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      linkedActor: $ObjectMetadata.Link<BlockchainActor, false>;
+      publishedRecords: $ObjectMetadata.Link<AtPdsRecord, true>;
+      sourceActor: $ObjectMetadata.Link<BlockchainActor, false>;
+      sourceObservation: $ObjectMetadata.Link<DnsObservation, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'signalId';
@@ -174,9 +201,9 @@ export interface RiskSignal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ConfidenceScore'
+       *   display name: 'CanonicalTargetId'
        */
-      confidenceScore: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,15 +213,15 @@ export interface RiskSignal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DetectedAt'
-       */
-      detectedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EmittedAt'
+       */
+      emittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,9 +237,27 @@ export interface RiskSignal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsConfirmed'
+       *   display name: 'IsAcknowledged'
        */
-      isConfirmed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isAcknowledged: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ObservationId'
+       */
+      observationId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -228,9 +273,9 @@ export interface RiskSignal extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SignalType'
+       *   display name: 'SourceType'
        */
-      signalType: $PropertyDef<'string', 'nullable', 'single'>;
+      sourceType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

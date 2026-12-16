@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DnsObservation } from './DnsObservation.js';
+import type { RiskSignal } from './RiskSignal.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +17,33 @@ import type {
 
 export namespace AtPdsRecord {
   export type PropertyKeys =
-    | 'authorDid'
+    | 'canonicalTargetId'
     | 'collectionNsid'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPublic'
-    | 'observationId'
-    | 'recordUri'
-    | 'revision'
+    | 'isPublished'
+    | 'ontologyVerificationState'
+    | 'publishedAt'
+    | 'recordId'
+    | 'recordSizeBytes'
+    | 'repositoryAnchorId'
+    | 'signalId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sourceObservation: $SingleLinkAccessor<DnsObservation>;
+    readonly triggeringSignal: $SingleLinkAccessor<RiskSignal>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AuthorDid'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly authorDid: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +77,45 @@ export namespace AtPdsRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsPublic'
+     *   display name: 'IsPublished'
      */
-    readonly isPublic: $PropType['boolean'] | undefined;
+    readonly isPublished: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ObservationId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly observationId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordUri'
+     *   display name: 'PublishedAt'
      */
-    readonly recordUri: $PropType['string'];
+    readonly publishedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Revision'
+     *   display name: 'RecordId'
      */
-    readonly revision: $PropType['integer'] | undefined;
+    readonly recordId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'RecordSizeBytes'
+     */
+    readonly recordSizeBytes: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SignalId'
+     */
+    readonly signalId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +149,16 @@ export interface AtPdsRecord extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'AtPdsRecord';
-  primaryKeyApiName: 'recordUri';
+  primaryKeyApiName: 'recordId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: AtPdsRecord.ObjectSet;
     props: AtPdsRecord.Props;
     linksType: AtPdsRecord.Links;
     strictProps: AtPdsRecord.StrictProps;
-    requiredProps: 'recordUri';
+    requiredProps: 'recordId';
     apiName: 'AtPdsRecord';
-    description: 'An AT Protocol PDS record written by the collector, identified by collection NSID and DID.';
+    description: 'An AT Protocol Personal Data Store record published by the collector, representing a collection artifact.';
     displayName: 'AT PDS Record';
     icon: {
       type: 'blueprint';
@@ -146,24 +167,24 @@ export interface AtPdsRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceObservation: $ObjectMetadata.Link<DnsObservation, false>;
+      triggeringSignal: $ObjectMetadata.Link<RiskSignal, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'recordUri';
+    primaryKeyApiName: 'recordId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AuthorDid'
+       *   display name: 'CanonicalTargetId'
        */
-      authorDid: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +218,45 @@ export interface AtPdsRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPublic'
+       *   display name: 'IsPublished'
        */
-      isPublic: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ObservationId'
+       *   display name: 'OntologyVerificationState'
        */
-      observationId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordUri'
+       *   display name: 'PublishedAt'
        */
-      recordUri: $PropertyDef<'string', 'non-nullable', 'single'>;
+      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Revision'
+       *   display name: 'RecordId'
        */
-      revision: $PropertyDef<'integer', 'nullable', 'single'>;
+      recordId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RecordSizeBytes'
+       */
+      recordSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SignalId'
+       */
+      signalId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +272,7 @@ export interface AtPdsRecord extends $ObjectTypeDefinition {
     };
     rid: 'ri.AtPdsRecord';
     status: 'ACTIVE';
-    titleProperty: 'recordUri';
+    titleProperty: 'recordId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +282,7 @@ export const AtPdsRecord = {
   type: 'object',
   apiName: 'AtPdsRecord',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'recordUri',
+  primaryKeyApiName: 'recordId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.AtPdsRecord',

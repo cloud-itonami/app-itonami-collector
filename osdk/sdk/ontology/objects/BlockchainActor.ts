@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CollectorRun } from './CollectorRun.js';
 import type { RiskSignal } from './RiskSignal.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -20,6 +19,7 @@ export namespace BlockchainActor {
   export type PropertyKeys =
     | 'activityCount'
     | 'actorId'
+    | 'canonicalTargetId'
     | 'chainAddress'
     | 'chainType'
     | 'createdAt'
@@ -27,13 +27,12 @@ export namespace BlockchainActor {
     | 'executionMode'
     | 'firstSeenAt'
     | 'governanceStatus'
-    | 'lastSeenAt'
-    | 'runId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly producingRun: $SingleLinkAccessor<CollectorRun>;
     readonly riskSignals: RiskSignal.ObjectSet;
   }
 
@@ -50,6 +49,12 @@ export namespace BlockchainActor {
      *   display name: 'ActorId'
      */
     readonly actorId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -95,15 +100,15 @@ export namespace BlockchainActor {
     /**
      *   property status: active
      *
-     *   display name: 'LastSeenAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastSeenAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RunId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly runId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +151,7 @@ export interface BlockchainActor extends $ObjectTypeDefinition {
     strictProps: BlockchainActor.StrictProps;
     requiredProps: 'actorId';
     apiName: 'BlockchainActor';
-    description: 'An entity or address observed on a blockchain network, tracked for attribution and risk analysis.';
+    description: 'An entity or address observed on a blockchain network, tracked for OSINT purposes.';
     displayName: 'Blockchain Actor';
     icon: {
       type: 'blueprint';
@@ -155,13 +160,12 @@ export interface BlockchainActor extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      producingRun: $ObjectMetadata.Link<CollectorRun, false>;
       riskSignals: $ObjectMetadata.Link<RiskSignal, true>;
     };
     pluralDisplayName: '';
@@ -180,6 +184,12 @@ export interface BlockchainActor extends $ObjectTypeDefinition {
        *   display name: 'ActorId'
        */
       actorId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -225,15 +235,15 @@ export interface BlockchainActor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastSeenAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastSeenAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RunId'
+       *   display name: 'RepositoryAnchorId'
        */
-      runId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,60 +34,128 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-collector under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
+
+export const objCollectionTarget = defineObject({
+  apiName: "CollectionTarget",
+  displayName: "Collection Target",
+  pluralDisplayName: "Collection Targets",
+  description: "A domain, IP address, or record type designated for OSINT collection by the collector application.",
+  primaryKeyPropertyApiName: "targetId",
+  titlePropertyApiName: "targetId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    targetId: str(),
+    targetType: str(),
+    targetValue: str(),
+    isActive: bool(),
+    lastActivatedAt: ts(),
+    runId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
 
 export const objCollectorRun = defineObject({
   apiName: "CollectorRun",
   displayName: "Collector Run",
   pluralDisplayName: "Collector Runs",
-  description: "A single execution of the OSINT collection pipeline, identified by a DID-based run identifier.",
+  description: "A single execution session of the collector application, tracking lifecycle from start to finish.",
   primaryKeyPropertyApiName: "runId",
   titlePropertyApiName: "runId",
   implementsInterfaces: interfaceMapping,
@@ -93,12 +164,14 @@ export const objCollectorRun = defineObject({
     startedAt: ts(),
     finishedAt: ts(),
     status: str(),
-    targetCount: int(),
-    isLive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    targetsProcessed: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -114,17 +187,18 @@ export const objDnsObservation = defineObject({
   implementsInterfaces: interfaceMapping,
   properties: {
     observationId: str(),
-    domainName: str(),
-    resolvedIp: str(),
-    recordType: str(),
+    observedDomain: str(),
+    resolvedIps: str(),
     observedAt: ts(),
-    ttlSeconds: int(),
+    responseCode: int(),
     runId: str(),
-    targetId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -134,7 +208,7 @@ export const objBlockchainActor = defineObject({
   apiName: "BlockchainActor",
   displayName: "Blockchain Actor",
   pluralDisplayName: "Blockchain Actors",
-  description: "An entity or address observed on a blockchain network, tracked for attribution and risk analysis.",
+  description: "An entity or address observed on a blockchain network, tracked for OSINT purposes.",
   primaryKeyPropertyApiName: "actorId",
   titlePropertyApiName: "actorId",
   implementsInterfaces: interfaceMapping,
@@ -143,13 +217,14 @@ export const objBlockchainActor = defineObject({
     chainAddress: str(),
     chainType: str(),
     firstSeenAt: ts(),
-    lastSeenAt: ts(),
     activityCount: int(),
-    runId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -159,46 +234,25 @@ export const objRiskSignal = defineObject({
   apiName: "RiskSignal",
   displayName: "Risk Signal",
   pluralDisplayName: "Risk Signals",
-  description: "A risk indicator or threat signal derived from OSINT collection, associated with a target or actor.",
+  description: "A risk indicator emitted when a collection target or observed entity matches a threat pattern.",
   primaryKeyPropertyApiName: "signalId",
   titlePropertyApiName: "signalId",
   implementsInterfaces: interfaceMapping,
   properties: {
     signalId: str(),
     severity: str(),
-    signalType: str(),
-    detectedAt: ts(),
-    confidenceScore: dbl(),
-    isConfirmed: bool(),
+    sourceType: str(),
+    emittedAt: ts(),
+    isAcknowledged: bool(),
+    observationId: str(),
     actorId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCollectionTarget = defineObject({
-  apiName: "CollectionTarget",
-  displayName: "Collection Target",
-  pluralDisplayName: "Collection Targets",
-  description: "A domain, IP address, or record type configured as a collection target in config/targets.json.",
-  primaryKeyPropertyApiName: "targetId",
-  titlePropertyApiName: "targetId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    targetId: str(),
-    targetValue: str(),
-    targetKind: str(),
-    isActive: bool(),
-    addedAt: ts(),
-    priority: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -208,74 +262,100 @@ export const objAtPdsRecord = defineObject({
   apiName: "AtPdsRecord",
   displayName: "AT PDS Record",
   pluralDisplayName: "AT PDS Records",
-  description: "An AT Protocol PDS record written by the collector, identified by collection NSID and DID.",
-  primaryKeyPropertyApiName: "recordUri",
-  titlePropertyApiName: "recordUri",
+  description: "An AT Protocol Personal Data Store record published by the collector, representing a collection artifact.",
+  primaryKeyPropertyApiName: "recordId",
+  titlePropertyApiName: "recordId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    recordUri: str(),
+    recordId: str(),
     collectionNsid: str(),
-    authorDid: str(),
-    revision: int(),
-    isPublic: bool(),
-    observationId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    publishedAt: ts(),
+    recordSizeBytes: int(),
+    isPublished: bool(),
+    signalId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkRunProducedObservation = defineLink({
-  apiName: "runProducedObservation",
+export const linkRunTargets = defineLink({
+  apiName: "runTargets",
   one: {
     object: objCollectorRun,
     metadata: {
-      apiName: "dnsObservations",
-      displayName: "dnsObservations",
-      pluralDisplayName: "dnsObservations",
+      apiName: "targetsProcessedViaRunTargets",
+      displayName: "targetsProcessedViaRunTargets",
+      pluralDisplayName: "targetsProcessedViaRunTargets",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCollectionTarget,
+    metadata: {
+      apiName: "runs",
+      displayName: "runs",
+      pluralDisplayName: "runs",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "runId",
+});
+
+export const linkRunDnsObservations = defineLink({
+  apiName: "runDnsObservations",
+  one: {
+    object: objCollectorRun,
+    metadata: {
+      apiName: "observations",
+      displayName: "observations",
+      pluralDisplayName: "observations",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objDnsObservation,
     metadata: {
-      apiName: "producingRun",
-      displayName: "producingRun",
-      pluralDisplayName: "producingRun",
+      apiName: "run",
+      displayName: "run",
+      pluralDisplayName: "run",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "runId",
 });
 
-export const linkRunProducedActor = defineLink({
-  apiName: "runProducedActor",
+export const linkDnsObservationRiskSignals = defineLink({
+  apiName: "dnsObservationRiskSignals",
   one: {
-    object: objCollectorRun,
+    object: objDnsObservation,
     metadata: {
-      apiName: "blockchainActors",
-      displayName: "blockchainActors",
-      pluralDisplayName: "blockchainActors",
+      apiName: "riskSignals",
+      displayName: "riskSignals",
+      pluralDisplayName: "riskSignals",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objBlockchainActor,
+    object: objRiskSignal,
     metadata: {
-      apiName: "producingRun",
-      displayName: "producingRun",
-      pluralDisplayName: "producingRun",
+      apiName: "sourceObservation",
+      displayName: "sourceObservation",
+      pluralDisplayName: "sourceObservation",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "runId",
+  manyForeignKeyProperty: "observationId",
 });
 
-export const linkActorLinkedToSignal = defineLink({
-  apiName: "actorLinkedToSignal",
+export const linkBlockchainActorRiskSignals = defineLink({
+  apiName: "blockchainActorRiskSignals",
   one: {
     object: objBlockchainActor,
     metadata: {
@@ -288,66 +368,89 @@ export const linkActorLinkedToSignal = defineLink({
   toMany: {
     object: objRiskSignal,
     metadata: {
-      apiName: "linkedActor",
-      displayName: "linkedActor",
-      pluralDisplayName: "linkedActor",
+      apiName: "sourceActor",
+      displayName: "sourceActor",
+      pluralDisplayName: "sourceActor",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "actorId",
 });
 
-export const linkTargetObservedInRun = defineLink({
-  apiName: "targetObservedInRun",
+export const linkRiskSignalAtPdsRecords = defineLink({
+  apiName: "riskSignalAtPdsRecords",
   one: {
-    object: objCollectionTarget,
+    object: objRiskSignal,
     metadata: {
-      apiName: "dnsObservations",
-      displayName: "dnsObservations",
-      pluralDisplayName: "dnsObservations",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objDnsObservation,
-    metadata: {
-      apiName: "observingTarget",
-      displayName: "observingTarget",
-      pluralDisplayName: "observingTarget",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "targetId",
-});
-
-export const linkObservationStoredAsRecord = defineLink({
-  apiName: "observationStoredAsRecord",
-  one: {
-    object: objDnsObservation,
-    metadata: {
-      apiName: "pdsRecords",
-      displayName: "pdsRecords",
-      pluralDisplayName: "pdsRecords",
+      apiName: "publishedRecords",
+      displayName: "publishedRecords",
+      pluralDisplayName: "publishedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objAtPdsRecord,
     metadata: {
-      apiName: "sourceObservation",
-      displayName: "sourceObservation",
-      pluralDisplayName: "sourceObservation",
+      apiName: "triggeringSignal",
+      displayName: "triggeringSignal",
+      pluralDisplayName: "triggeringSignal",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "observationId",
+  manyForeignKeyProperty: "signalId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiCollectorOsintToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiCollectorOsintGovernedRecords",
+      displayName: "itonamiCollectorOsintGovernedRecords",
+      pluralDisplayName: "itonamiCollectorOsintGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCollectionTarget,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiCollectorOsintToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiCollectorOsintDomainItems",
+      displayName: "itonamiCollectorOsintDomainItems",
+      pluralDisplayName: "itonamiCollectorOsintDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCollectionTarget,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionStartCollectorRun = defineCreateObjectAction({
   objectType: objCollectorRun,
   apiName: "start-collector-run",
   displayName: "Start Collector Run",
-  description: "Initiates a new OSINT collection run against configured targets.",
+  description: "Initiates a new collector run session, setting status to started and recording the start timestamp.",
   status: "active",
   parameterConfiguration: {
     runId: reqStr(),
@@ -362,17 +465,17 @@ export const actionStartCollectorRun = defineCreateObjectAction({
   },
 });
 
-export const actionRecordDnsObservation = defineCreateObjectAction({
-  objectType: objDnsObservation,
-  apiName: "record-dns-observation",
-  displayName: "Record DNS Observation",
-  description: "Records a single DNS resolution result from a collector run.",
+export const actionActivateCollectionTarget = defineCreateObjectAction({
+  objectType: objCollectionTarget,
+  apiName: "activate-collection-target",
+  displayName: "Activate Collection Target",
+  description: "Marks a collection target as active for inclusion in subsequent collector runs.",
   status: "active",
   parameterConfiguration: {
-    observationId: reqStr(),
-    domainName: reqStr(),
-    resolvedIp: reqStr(),
-    recordType: reqStr(),
+    targetId: reqStr(),
+    targetType: reqStr(),
+    targetValue: reqStr(),
+    isActive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -381,17 +484,17 @@ export const actionRecordDnsObservation = defineCreateObjectAction({
   },
 });
 
-export const actionRecordBlockchainActor = defineCreateObjectAction({
-  objectType: objBlockchainActor,
-  apiName: "record-blockchain-actor",
-  displayName: "Record Blockchain Actor",
-  description: "Registers or updates a blockchain actor observed during collection.",
+export const actionRecordDnsObservation = defineCreateObjectAction({
+  objectType: objDnsObservation,
+  apiName: "record-dns-observation",
+  displayName: "Record DNS Observation",
+  description: "Creates a new DNS observation record from the data captured during a collector run.",
   status: "active",
   parameterConfiguration: {
-    actorId: reqStr(),
-    chainAddress: reqStr(),
-    chainType: reqStr(),
-    firstSeenAt: reqTs(),
+    observationId: reqStr(),
+    observedDomain: reqStr(),
+    resolvedIps: reqStr(),
+    observedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -404,32 +507,13 @@ export const actionEmitRiskSignal = defineCreateObjectAction({
   objectType: objRiskSignal,
   apiName: "emit-risk-signal",
   displayName: "Emit Risk Signal",
-  description: "Creates a new risk signal linked to an observed actor or target.",
+  description: "Emits a new risk signal when a collection target or observed entity matches a threat pattern.",
   status: "active",
   parameterConfiguration: {
     signalId: reqStr(),
     severity: reqStr(),
-    signalType: reqStr(),
-    detectedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionActivateCollectionTarget = defineCreateObjectAction({
-  objectType: objCollectionTarget,
-  apiName: "activate-collection-target",
-  displayName: "Activate Collection Target",
-  description: "Enables a collection target for inclusion in future runs.",
-  status: "active",
-  parameterConfiguration: {
-    targetId: reqStr(),
-    targetValue: reqStr(),
-    targetKind: reqStr(),
-    isActive: reqBool(),
+    sourceType: reqStr(),
+    emittedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -442,13 +526,32 @@ export const actionPublishAtPdsRecord = defineCreateObjectAction({
   objectType: objAtPdsRecord,
   apiName: "publish-at-pds-record",
   displayName: "Publish AT PDS Record",
-  description: "Writes a collector observation as an AT Protocol PDS record.",
+  description: "Publishes a collection artifact as an AT Protocol PDS record under the collector namespace.",
   status: "active",
   parameterConfiguration: {
-    recordUri: reqStr(),
+    recordId: reqStr(),
     collectionNsid: reqStr(),
-    authorDid: reqStr(),
-    revision: reqInt(),
+    publishedAt: reqTs(),
+    recordSizeBytes: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRecordBlockchainActor = defineCreateObjectAction({
+  objectType: objBlockchainActor,
+  apiName: "record-blockchain-actor",
+  displayName: "Record Blockchain Actor",
+  description: "Registers a new blockchain actor observed during OSINT collection activities.",
+  status: "active",
+  parameterConfiguration: {
+    actorId: reqStr(),
+    chainAddress: reqStr(),
+    chainType: reqStr(),
+    firstSeenAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
