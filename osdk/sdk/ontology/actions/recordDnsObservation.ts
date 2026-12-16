@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordDnsObservation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    domainName: {
-      displayName: 'DomainName';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -50,38 +50,44 @@ export namespace recordDnsObservation {
     observedAt: {
       displayName: 'ObservedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
-    recordType: {
-      displayName: 'RecordType';
+    observedDomain: {
+      displayName: 'ObservedDomain';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    resolvedIp: {
-      displayName: 'ResolvedIp';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    resolvedIps: {
+      displayName: 'ResolvedIps';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    responseCode: {
+      displayName: 'ResponseCode';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     runId: {
       displayName: 'RunId';
       multiplicity: false;
       nullable: true;
       type: 'string';
-    };
-    targetId: {
-      displayName: 'TargetId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    ttlSeconds: {
-      displayName: 'TtlSeconds';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -98,12 +104,12 @@ export namespace recordDnsObservation {
   };
 
   /**
-   * Records a single DNS resolution result from a collector run.
+   * Creates a new DNS observation record from the data captured during a collector run.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly domainName: ActionParam.PrimitiveType<'string'>;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -113,17 +119,19 @@ export namespace recordDnsObservation {
 
     readonly observationId: ActionParam.PrimitiveType<'string'>;
 
-    readonly observedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly observedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly recordType: ActionParam.PrimitiveType<'string'>;
+    readonly observedDomain: ActionParam.PrimitiveType<'string'>;
 
-    readonly resolvedIp: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly resolvedIps: ActionParam.PrimitiveType<'string'>;
+
+    readonly responseCode?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly runId?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly targetId?: ActionParam.PrimitiveType<'string'> | null;
-
-    readonly ttlSeconds?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -133,7 +141,7 @@ export namespace recordDnsObservation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records a single DNS resolution result from a collector run.
+     * Creates a new DNS observation record from the data captured during a collector run.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordDnsObservation.Params,
@@ -148,31 +156,32 @@ export namespace recordDnsObservation {
 }
 
 /**
- * Records a single DNS resolution result from a collector run.
+ * Creates a new DNS observation record from the data captured during a collector run.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} domainName
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"string">} observationId
- * @param {ActionParam.PrimitiveType<"timestamp">} [observedAt]
- * @param {ActionParam.PrimitiveType<"string">} recordType
- * @param {ActionParam.PrimitiveType<"string">} resolvedIp
+ * @param {ActionParam.PrimitiveType<"timestamp">} observedAt
+ * @param {ActionParam.PrimitiveType<"string">} observedDomain
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} resolvedIps
+ * @param {ActionParam.PrimitiveType<"integer">} [responseCode]
  * @param {ActionParam.PrimitiveType<"string">} [runId]
- * @param {ActionParam.PrimitiveType<"string">} [targetId]
- * @param {ActionParam.PrimitiveType<"integer">} [ttlSeconds]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordDnsObservation extends ActionDefinition<recordDnsObservation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordDnsObservation';
-    description: 'Records a single DNS resolution result from a collector run.';
+    description: 'Creates a new DNS observation record from the data captured during a collector run.';
     displayName: 'Record DNS Observation';
     modifiedEntities: {
       DnsObservation: {

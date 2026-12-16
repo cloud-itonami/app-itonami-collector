@@ -17,20 +17,14 @@ export namespace emitRiskSignal {
       nullable: true;
       type: 'string';
     };
-    confidenceScore: {
-      displayName: 'ConfidenceScore';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    detectedAt: {
-      displayName: 'DetectedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
@@ -40,6 +34,12 @@ export namespace emitRiskSignal {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    emittedAt: {
+      displayName: 'EmittedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -53,11 +53,29 @@ export namespace emitRiskSignal {
       nullable: false;
       type: 'string';
     };
-    isConfirmed: {
-      displayName: 'IsConfirmed';
+    isAcknowledged: {
+      displayName: 'IsAcknowledged';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
+    };
+    observationId: {
+      displayName: 'ObservationId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     severity: {
       displayName: 'Severity';
@@ -71,8 +89,8 @@ export namespace emitRiskSignal {
       nullable: false;
       type: 'string';
     };
-    signalType: {
-      displayName: 'SignalType';
+    sourceType: {
+      displayName: 'SourceType';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,30 +110,36 @@ export namespace emitRiskSignal {
   };
 
   /**
-   * Creates a new risk signal linked to an observed actor or target.
+   * Emits a new risk signal when a collection target or observed entity matches a threat pattern.
    */
   export interface Params {
     readonly actorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly confidenceScore?: ActionParam.PrimitiveType<'double'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly detectedAt: ActionParam.PrimitiveType<'timestamp'>;
-
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly emittedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isConfirmed?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isAcknowledged?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly observationId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly severity: ActionParam.PrimitiveType<'string'>;
 
     readonly signalId: ActionParam.PrimitiveType<'string'>;
 
-    readonly signalType: ActionParam.PrimitiveType<'string'>;
+    readonly sourceType: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace emitRiskSignal {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new risk signal linked to an observed actor or target.
+     * Emits a new risk signal when a collection target or observed entity matches a threat pattern.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: emitRiskSignal.Params,
@@ -140,30 +164,33 @@ export namespace emitRiskSignal {
 }
 
 /**
- * Creates a new risk signal linked to an observed actor or target.
+ * Emits a new risk signal when a collection target or observed entity matches a threat pattern.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} [actorId]
- * @param {ActionParam.PrimitiveType<"double">} [confidenceScore]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} detectedAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"timestamp">} emittedAt
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isConfirmed]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isAcknowledged]
+ * @param {ActionParam.PrimitiveType<"string">} [observationId]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} severity
  * @param {ActionParam.PrimitiveType<"string">} signalId
- * @param {ActionParam.PrimitiveType<"string">} signalType
+ * @param {ActionParam.PrimitiveType<"string">} sourceType
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface emitRiskSignal extends ActionDefinition<emitRiskSignal.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'emitRiskSignal';
-    description: 'Creates a new risk signal linked to an observed actor or target.';
+    description: 'Emits a new risk signal when a collection target or observed entity matches a threat pattern.';
     displayName: 'Emit Risk Signal';
     modifiedEntities: {
       RiskSignal: {

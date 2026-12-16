@@ -23,6 +23,12 @@ export namespace recordBlockchainActor {
       nullable: false;
       type: 'string';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     chainAddress: {
       displayName: 'ChainAddress';
       multiplicity: false;
@@ -65,14 +71,14 @@ export namespace recordBlockchainActor {
       nullable: false;
       type: 'string';
     };
-    lastSeenAt: {
-      displayName: 'LastSeenAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
-    runId: {
-      displayName: 'RunId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -92,12 +98,14 @@ export namespace recordBlockchainActor {
   };
 
   /**
-   * Registers or updates a blockchain actor observed during collection.
+   * Registers a new blockchain actor observed during OSINT collection activities.
    */
   export interface Params {
     readonly activityCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly actorId: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly chainAddress: ActionParam.PrimitiveType<'string'>;
 
@@ -113,9 +121,9 @@ export namespace recordBlockchainActor {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastSeenAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly runId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +133,7 @@ export namespace recordBlockchainActor {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers or updates a blockchain actor observed during collection.
+     * Registers a new blockchain actor observed during OSINT collection activities.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordBlockchainActor.Params,
@@ -140,7 +148,7 @@ export namespace recordBlockchainActor {
 }
 
 /**
- * Registers or updates a blockchain actor observed during collection.
+ * Registers a new blockchain actor observed during OSINT collection activities.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
@@ -148,6 +156,7 @@ export namespace recordBlockchainActor {
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"integer">} [activityCount]
  * @param {ActionParam.PrimitiveType<"string">} actorId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} chainAddress
  * @param {ActionParam.PrimitiveType<"string">} chainType
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
@@ -155,15 +164,15 @@ export namespace recordBlockchainActor {
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"timestamp">} firstSeenAt
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastSeenAt]
- * @param {ActionParam.PrimitiveType<"string">} [runId]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordBlockchainActor extends ActionDefinition<recordBlockchainActor.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordBlockchainActor';
-    description: 'Registers or updates a blockchain actor observed during collection.';
+    description: 'Registers a new blockchain actor observed during OSINT collection activities.';
     displayName: 'Record Blockchain Actor';
     modifiedEntities: {
       BlockchainActor: {

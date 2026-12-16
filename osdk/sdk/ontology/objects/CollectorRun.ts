@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { CollectionTarget } from './CollectionTarget.js';
 import type { DnsObservation } from './DnsObservation.js';
-import type { BlockchainActor } from './BlockchainActor.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +18,33 @@ import type {
 
 export namespace CollectorRun {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'finishedAt'
     | 'governanceStatus'
-    | 'isLive'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'runId'
     | 'startedAt'
     | 'status'
-    | 'targetCount'
+    | 'targetsProcessed'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly blockchainActors: BlockchainActor.ObjectSet;
-    readonly dnsObservations: DnsObservation.ObjectSet;
+    readonly observations: DnsObservation.ObjectSet;
+    readonly targetsProcessedViaRunTargets: CollectionTarget.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,9 +78,15 @@ export namespace CollectorRun {
     /**
      *   property status: active
      *
-     *   display name: 'IsLive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isLive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,9 +108,9 @@ export namespace CollectorRun {
     /**
      *   property status: active
      *
-     *   display name: 'TargetCount'
+     *   display name: 'TargetsProcessed'
      */
-    readonly targetCount: $PropType['integer'] | undefined;
+    readonly targetsProcessed: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +153,7 @@ export interface CollectorRun extends $ObjectTypeDefinition {
     strictProps: CollectorRun.StrictProps;
     requiredProps: 'runId';
     apiName: 'CollectorRun';
-    description: 'A single execution of the OSINT collection pipeline, identified by a DID-based run identifier.';
+    description: 'A single execution session of the collector application, tracking lifecycle from start to finish.';
     displayName: 'Collector Run';
     icon: {
       type: 'blueprint';
@@ -148,19 +162,25 @@ export interface CollectorRun extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      blockchainActors: $ObjectMetadata.Link<BlockchainActor, true>;
-      dnsObservations: $ObjectMetadata.Link<DnsObservation, true>;
+      observations: $ObjectMetadata.Link<DnsObservation, true>;
+      targetsProcessedViaRunTargets: $ObjectMetadata.Link<CollectionTarget, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'runId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,9 +214,15 @@ export interface CollectorRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsLive'
+       *   display name: 'OntologyVerificationState'
        */
-      isLive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,9 +244,9 @@ export interface CollectorRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TargetCount'
+       *   display name: 'TargetsProcessed'
        */
-      targetCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      targetsProcessed: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

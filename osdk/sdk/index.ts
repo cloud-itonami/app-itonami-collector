@@ -17,6 +17,8 @@ export {
   CollectionTarget,
   CollectorRun,
   DnsObservation,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   RiskSignal,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
